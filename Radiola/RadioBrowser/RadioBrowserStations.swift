@@ -69,10 +69,10 @@ extension RadioBrowser {
         var lastcheckok: Bool
 
         /// The last time when any radio-browser server checked the online state of this stream
-        var lastchecktime: Date
+        var lastchecktime: Date?
 
         /// datetime, YYYY-MM-DD HH:mm:ss    The last time when the stream was checked for the online status with a positive result
-        var lastcheckoktime: Date
+        var lastcheckoktime: Date?
 
         /// datetime, YYYY-MM-DD HH:mm:ss    The last time when this server checked the online state and the metadata of this stream
         var lastlocalchecktime: Date?
@@ -149,24 +149,21 @@ extension RadioBrowser {
             language = try container.decode(String.self, forKey: .language).split(separator: ",").map { String($0) }
             languagecodes = try container.decode(String.self, forKey: .languagecodes).split(separator: ",").map { String($0) }
             votes = try container.decode(Int.self, forKey: .votes)
-            lastchangetime = Date()
+            lastchangetime = try container.decodeIfPresent(Date.self, forKey: .lastchangetime_iso8601) ?? Date()
             codec = try container.decode(String.self, forKey: .codec)
             bitrate = try container.decode(Int.self, forKey: .bitrate)
-            hls = try container.decode(Int.self, forKey: .hls) > 0
-            lastcheckok = try container.decode(Int.self, forKey: .lastcheckok) > 0
-            lastchecktime = try container.decode(Date.self, forKey: .lastchecktime_iso8601)
-            lastcheckoktime = try container.decode(Date.self, forKey: .lastcheckoktime_iso8601)
-            let s = try container.decode(String?.self, forKey: .lastlocalchecktime_iso8601)
-            if s != nil && !s!.isEmpty {
-                lastlocalchecktime = try container.decode(Date.self, forKey: .lastlocalchecktime_iso8601)
-            }
+            hls = (try container.decodeIfPresent(Int.self, forKey: .hls) ?? 0) > 0
+            lastcheckok = (try container.decodeIfPresent(Int.self, forKey: .lastcheckok) ?? 0) > 0
+            lastchecktime = try container.decodeIfPresent(Date.self, forKey: .lastchecktime_iso8601)
+            lastcheckoktime = try container.decodeIfPresent(Date.self, forKey: .lastcheckoktime_iso8601)
+            lastlocalchecktime = try container.decodeIfPresent(Date.self, forKey: .lastlocalchecktime_iso8601)
             clicktimestamp = try container.decode(Date?.self, forKey: .clicktimestamp_iso8601)
             clickcount = try container.decode(Int.self, forKey: .clickcount)
             clicktrend = try container.decode(Int.self, forKey: .clicktrend)
-            ssl_error = try container.decode(Int.self, forKey: .ssl_error) > 0
+            ssl_error = (try container.decodeIfPresent(Int.self, forKey: .ssl_error) ?? 0) > 0
             geo_lat = try container.decode(Double?.self, forKey: .geo_lat)
             geo_long = try container.decode(Double?.self, forKey: .geo_long)
-            has_extended_info = try container.decode(Bool.self, forKey: .has_extended_info)
+            has_extended_info = try container.decodeIfPresent(Bool.self, forKey: .has_extended_info)
         }
     }
 }
